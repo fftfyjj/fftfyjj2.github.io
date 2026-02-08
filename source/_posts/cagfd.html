@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ukulele CAGFD 掌握度测评（本地版）</title>
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1220;
+      --card:#0F1A2E;
+      --card2:#0B1426;
+      --text:#E9EEF8;
+      --muted:#A8B3C7;
+      --line:rgba(255,255,255,.10);
+      --line2:rgba(255,255,255,.07);
+      --accent:#7C5CFF;
+      --accent2:#2DD4BF;
+      --warn:#FBBF24;
+      --bad:#FB7185;
+      --good:#34D399;
+      --shadow: 0 12px 30px rgba(0,0,0,.45);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(124,92,255,.28), transparent 60%),
+        radial-gradient(900px 500px at 85% 20%, rgba(45,212,191,.20), transparent 55%),
+        radial-gradient(800px 600px at 70% 90%, rgba(251,191,36,.16), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 42px}
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .title{
+      font-size:22px; font-weight:800; letter-spacing:.3px;
+    }
+    .subtitle{color:var(--muted); font-size:13px; line-height:1.4}
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      padding:8px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .views{display:none}
+    .view.active{display:block}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 960px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid var(--line2);
+      background:rgba(0,0,0,.12);
+    }
+    .card .hd h2{
+      margin:0; font-size:14px; letter-spacing:.2px;
+      color:#F3F6FF;
+    }
+    .card .bd{padding:16px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{
+      appearance:none;border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      transition:.15s transform ease, .15s background ease, .15s border ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16)}
+    .btn.primary{
+      border-color:rgba(124,92,255,.55);
+      background:linear-gradient(180deg, rgba(124,92,255,.40), rgba(124,92,255,.18));
+    }
+    .btn.good{
+      border-color:rgba(52,211,153,.55);
+      background:linear-gradient(180deg, rgba(52,211,153,.30), rgba(52,211,153,.14));
+    }
+    .btn.bad{
+      border-color:rgba(251,113,133,.55);
+      background:linear-gradient(180deg, rgba(251,113,133,.30), rgba(251,113,133,.14));
+    }
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .split{
+      display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    }
+    @media (max-width: 720px){ .split{grid-template-columns:1fr} }
+    .kpi{
+      display:flex; flex-direction:column; gap:6px;
+      padding:12px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.10);
+      border-radius:14px;
+    }
+    .kpi .v{font-size:22px;font-weight:900; letter-spacing:.2px}
+    .kpi .t{color:var(--muted);font-size:12px}
+    .progress{
+      height:10px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line2);
+      overflow:hidden;
+    }
+    .progress>i{
+      display:block;height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transition:width .25s ease;
+    }
+    .tag{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+    }
+    .note{
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:18px;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.14);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .hint{
+      font-size:12px;color:var(--muted);
+      line-height:1.5;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.16);
+      background:rgba(0,0,0,.10);
+    }
+    .mono{font-family:var(--mono)}
+    .board{
+      width:100%;
+      overflow:auto;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.12);
+    }
+    table.fret{
+      border-collapse:separate;
+      border-spacing:0;
+      width:max-content;
+      min-width:100%;
+      font-family:var(--mono);
+      font-size:12px;
+    }
+    .fret th,.fret td{
+      padding:0;
+      border-right:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .fret thead th{
+      position:sticky; top:0;
+      background:rgba(10,16,28,.90);
+      z-index:2;
+      color:var(--muted);
+      font-weight:800;
+      padding:8px 10px;
+      text-align:center;
+    }
+    .fret tbody th{
+      position:sticky; left:0;
+      background:rgba(10,16,28,.90);
+      z-index:1;
+      color:var(--muted);
+      font-weight:900;
+      padding:8px 10px;
+      text-align:left;
+      min-width:48px;
+    }
+    .cell{
+      width:44px; height:36px;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer;
+      background:rgba(255,255,255,.02);
+      color:rgba(255,255,255,.85);
+      user-select:none;
+      transition:.12s background ease, .12s transform ease, .12s border ease;
+    }
+    .cell:hover{background:rgba(255,255,255,.05)}
+    .cell.sel{
+      background:rgba(124,92,255,.28);
+      outline:1px solid rgba(124,92,255,.55);
+      transform:translateY(-1px);
+    }
+    .cell.ok{
+      background:rgba(52,211,153,.22);
+      outline:1px solid rgba(52,211,153,.55);
+    }
+    .cell.bad{
+      background:rgba(251,113,133,.18);
+      outline:1px solid rgba(251,113,133,.55);
+    }
+    .formRow{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap:10px;
+      align-items:center;
+      margin:10px 0;
+    }
+    @media (max-width: 720px){
+      .formRow{grid-template-columns:1fr}
+    }
+    .inputs{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .inp{
+      width:64px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.14);
+      color:var(--text);
+      font-family:var(--mono);
+      font-weight:900;
+      outline:none;
+    }
+    .inp:focus{border-color:rgba(124,92,255,.55)}
+    .small{font-size:12px;color:var(--muted)}
+    .hr{height:1px;background:rgba(255,255,255,.08);margin:14px 0}
+    .toast{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.12);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .okText{color:var(--good); font-weight:900}
+    .badText{color:var(--bad); font-weight:900}
+    .warnText{color:var(--warn); font-weight:900}
+    .footer{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.6;
+    }
+    dialog{
+      width:min(860px, 92vw);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(15,26,46,.98), rgba(11,20,38,.98));
+      color:var(--text);
+      box-shadow:var(--shadow);
+      padding:0;
+    }
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+    .dlgHd{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      background:rgba(0,0,0,.10);
+    }
+    .dlgBd{padding:16px}
+    .scoreBig{
+      font-size:44px; font-weight:1000; letter-spacing:.4px;
+      background:linear-gradient(90deg, #B9A6FF, #44E7D2);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .bars{display:grid; gap:10px; margin-top:10px}
+    .barRow{display:grid; grid-template-columns: 130px 1fr 64px; gap:10px; align-items:center}
+    .barRow .lbl{color:var(--muted); font-size:12px}
+    .barRow .val{font-family:var(--mono); font-weight:900; text-align:right}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="title">Ukulele CAGFD 掌握度测评（本地离线版）</div>
+        <div class="subtitle">
+          通过 <span class="mono">指板音名定位 / 形状平移 / 多位置voicing / 把位盒子</span> 自动出题计时评分。<br/>
+          适合检验你是否真的掌握“导航”，而不是只会背和弦图。
+        </div>
+      </div>
+      <div class="pill">
+        定弦：G–C–E–A（高G/低G均可） · 0–12品范围 · 单文件运行
+      </div>
+    </header>
+
+    <section id="home" class="view active">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <h2>快速测评（推荐）</h2>
+            <span class="tag">6–10 分钟</span>
+          </div>
+          <div class="bd">
+            <div class="split">
+              <div class="kpi">
+                <div class="v" id="lastScore">—</div>
+                <div class="t">上次总分（本机保存）</div>
+              </div>
+              <div class="kpi">
+                <div class="v" id="levelText">未测评</div>
+                <div class="t">掌握等级（按总分自动判定）</div>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div class="row">
+              <button class="btn primary" id="startBtn">开始测评</button>
+              <button class="btn" id="resetBtn">清空本机记录</button>
+              <span class="small">提示：测评中你需要输入“弦位按法”（4-3-2-1 弦，0–12 或 x）。</span>
+            </div>
+            <div class="toast">
+              <div><span class="okText">会被计分的能力：</span>正确率、用时、是否真的用到 C/A/G/F/D 形状、是否能在指定把位盒子内完成 I–IV–V。</div>
+              <div class="small">注：为了可自动判题，本测评以“大三和弦三和弦（triad）”为核心。后续你可以在练习模式扩展到 m / 7 / sus。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <h2>评分说明（简版）</h2>
+            <span class="tag">0–100</span>
+          </div>
+          <div class="bd">
+            <div class="bars">
+              <div class="barRow">
+                <div class="lbl">指板找音</div>
+                <div class="progress"><i id="w1"></i></div>
+                <div class="val mono">25%</div>
+              </div>
+              <div class="barRow">
+                <div class="lbl">指定形状构建</div>
+                <div class="progress"><i id="w2"></i></div>
+                <div class="val mono">35%</div>
+              </div>
+              <div class="barRow">
+                <div class="lbl">同名和弦多位置</div>
+                <div class="progress"><i id="w3"></i></div>
+                <div class="val mono">25%</div>
+              </div>
+              <div class="barRow">
+                <div class="lbl">把位盒子 I-IV-V</div>
+                <div class="progress"><i id="w4"></i></div>
+                <div class="val mono">15%</div>
+              </div>
+            </div>
+            <div class="footer">
+              等级建议：<br/>
+              <span class="mono">90+</span> 精通（可用于编配/转调/导航） ·
+              <span class="mono">75–89</span> 熟练（形状与把位基本贯通） ·
+              <span class="mono">60–74</span> 入门（能用但不稳定） ·
+              <span class="mono">&lt;60</span> 需要补地图与根音锚点
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="exam" class="view">
+      <div class="card">
+        <div class="hd">
+          <h2 id="examTitle">测评进行中</h2>
+          <div class="row">
+            <span class="tag" id="stepTag">Step —/—</span>
+            <span class="tag" id="timeTag">00:00</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="progress" style="margin-bottom:12px;"><i id="examProg"></i></div>
+          <div id="stage"></div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn" id="quitBtn">退出测评</button>
+            <span class="small" id="assistText"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="resultDlg">
+      <div class="dlgHd">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="font-weight:900;">测评结果</div>
+          <div class="small muted" id="resultMeta">—</div>
+        </div>
+        <div class="row">
+          <button class="btn" id="closeDlgBtn">关闭</button>
+        </div>
+      </div>
+      <div class="dlgBd">
+        <div class="split">
+          <div class="kpi">
+            <div class="v scoreBig" id="finalScore">—</div>
+            <div class="t" id="finalLevel">—</div>
+          </div>
+          <div class="kpi">
+            <div class="v" id="shapeCover">—</div>
+            <div class="t">本次识别到的 C/A/G/F/D 形状覆盖度</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="bars" id="breakdownBars"></div>
+
+        <div class="hr"></div>
+        <div class="hint" id="adviceBox">—</div>
+      </div>
+    </dialog>
+  </div>
+
+<script>
+(() => {
+  // -----------------------------
+  // Music theory helpers (GCEA)
+  // -----------------------------
+  const PC = { C:0, "C#":1, Db:1, D:2, "D#":3, Eb:3, E:4, F:5, "F#":6, Gb:6, G:7, "G#":8, Ab:8, A:9, "A#":10, Bb:10, B:11 };
+  const NOTE_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const NOTE_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+
+  const openPcs = [PC.G, PC.C, PC.E, PC.A]; // 4,3,2,1 strings in pitch-class
+  const stringNames = ["4弦(G)","3弦(C)","2弦(E)","1弦(A)"];
+
+  function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  function msToMMSS(ms){
+    const s = Math.floor(ms/1000);
+    return `${pad2(Math.floor(s/60))}:${pad2(s%60)}`;
+  }
+  function pcToName(pc, preferFlats=true){
+    return preferFlats ? NOTE_FLAT[pc] : NOTE_SHARP[pc];
+  }
+  function nameToPc(name){
+    name = (name||"").trim();
+    if(!(name in PC)) return null;
+    return PC[name];
+  }
+  function getPcAt(stringIndex, fret){
+    return (openPcs[stringIndex] + fret) % 12;
+  }
+  function parseFret(v){
+    v = (v||"").trim().toLowerCase();
+    if(v === "x") return "x";
+    if(v === "") return null;
+    const n = Number(v);
+    if(!Number.isInteger(n)) return null;
+    if(n < 0 || n > 12) return null;
+    return n;
+  }
+  function fretsToPcs(frets){
+    // frets: [f4,f3,f2,f1] each number or "x"
+    const pcs = [];
+    for(let i=0;i<4;i++){
+      if(frets[i] === "x") continue;
+      pcs.push(getPcAt(i, frets[i]));
+    }
+    return pcs;
+  }
+  function setEq(aSet, bSet){
+    if(aSet.size !== bSet.size) return false;
+    for(const x of aSet) if(!bSet.has(x)) return false;
+    return true;
+  }
+  function triadSet(rootPc){
+    // major triad: 0, +4, +7
+    return new Set([rootPc, (rootPc+4)%12, (rootPc+7)%12]);
+  }
+  function validateMajorTriadVoicing(frets, rootPc){
+    // Rule: every sounded note must belong to triad, and triad tones must all appear at least once.
+    const pcs = fretsToPcs(frets);
+    if(pcs.length < 3) return {ok:false, reason:"至少要有 3 个发音弦（不要都用 x）"};
+    const tri = triadSet(rootPc);
+    for(const p of pcs){
+      if(!tri.has(p)) return {ok:false, reason:`包含非三和弦音：${pcToName(p,true)}（要求只用 1/3/5）`};
+    }
+    const present = new Set(pcs);
+    // need all three tones present
+    for(const t of tri){
+      if(!present.has(t)){
+        return {ok:false, reason:"缺少三和弦必备音（1/3/5 未齐）"};
+      }
+    }
+    return {ok:true, reason:"OK"};
+  }
+
+  // -----------------------------
+  // CAGFD shapes (major triad)
+  // We detect shape by normalizing frets (subtract min fret excluding x)
+  // Canonical patterns are in [4,3,2,1] order.
+  // -----------------------------
+  const SHAPES = [
+    { key:"C", pattern:[0,0,0,3], label:"C形（源自 0003）" },
+    { key:"A", pattern:[2,1,0,0], label:"A形（源自 2100）" },
+    { key:"G", pattern:[0,2,3,2], label:"G形（源自 0232）" },
+    { key:"F", pattern:[2,0,1,0], label:"F形（源自 2010）" },
+    { key:"D", pattern:[2,2,2,0], label:"D形（源自 2220）" },
+  ];
+  function normalizeFrets(frets){
+    const nums = frets.filter(f => f !== "x");
+    if(nums.length !== 4) return null; // for shape detection we require 4 strings sounded
+    const minF = Math.min(...nums);
+    return frets.map(f => f==="x" ? "x" : (f - minF));
+  }
+  function detectShapeKey(frets){
+    const norm = normalizeFrets(frets);
+    if(!norm) return null;
+    for(const s of SHAPES){
+      let ok = true;
+      for(let i=0;i<4;i++){
+        if(norm[i] !== s.pattern[i]) { ok=false; break; }
+      }
+      if(ok) return s.key;
+    }
+    return null;
+  }
+
+  // -----------------------------
+  // Random chord roots (prefer flats for readability)
+  // -----------------------------
+  const ROOT_POOL = [
+    {name:"C", pc:0, flat:true},
+    {name:"Db", pc:1, flat:true},
+    {name:"D", pc:2, flat:true},
+    {name:"Eb", pc:3, flat:true},
+    {name:"E", pc:4, flat:true},
+    {name:"F", pc:5, flat:true},
+    {name:"Gb", pc:6, flat:true},
+    {name:"G", pc:7, flat:true},
+    {name:"Ab", pc:8, flat:true},
+    {name:"A", pc:9, flat:true},
+    {name:"Bb", pc:10, flat:true},
+    {name:"B", pc:11, flat:true},
+  ];
+  function randInt(n){ return Math.floor(Math.random()*n); }
+  function pickRoot(){
+    return ROOT_POOL[randInt(ROOT_POOL.length)];
+  }
+  function pickShapeKey(){
+    return SHAPES[randInt(SHAPES.length)].key;
+  }
+
+  // -----------------------------
+  // Scoring helpers
+  // -----------------------------
+  function scoreF1(tp, fp, fn){
+    const prec = tp/(tp+fp || 1);
+    const rec  = tp/(tp+fn || 1);
+    const f1   = (2*prec*rec)/(prec+rec || 1);
+    return clamp(f1,0,1);
+  }
+  function speedFactor(ms, softLimitMs){
+    // 1.0 at 0ms, 0 at >= softLimit
+    return clamp(1 - ms/softLimitMs, 0, 1);
+  }
+  function levelFromScore(s){
+    if(s>=90) return "精通（可用于编配/转调/导航）";
+    if(s>=75) return "熟练（形状与把位基本贯通）";
+    if(s>=60) return "入门（能用但不稳定）";
+    return "未掌握（建议补指板地图与根音锚点）";
+  }
+  function adviceFrom(score, breakdown){
+    const lines = [];
+    lines.push("你可以按分项短板来补：");
+    if(breakdown.note < 70) lines.push("• 指板找音偏弱：练“同名音连通 + 每弦0–12音名背熟 + 随机报音定位”。");
+    if(breakdown.shape < 70) lines.push("• 指定形状构建偏弱：重点练每个形状的“根音锚点”和“整体平移”，并能在形状内认出 1/3/5。");
+    if(breakdown.voicing < 70) lines.push("• 多位置 voicing 偏弱：同一和弦至少准备 4 个位置（尽量覆盖≥3种形状），练最小移动衔接。");
+    if(breakdown.box < 70) lines.push("• 把位盒子偏弱：选一个4品盒子，强制在盒子内完成 I–IV–V 与简单旋律落点。");
+    if(lines.length === 1) lines.push("• 分项都很稳：下一步可以加入 m/7/sus 变体与 ii–V–I 功能练习。");
+    return lines.join("\n");
+  }
+
+  // -----------------------------
+  // UI refs
+  // -----------------------------
+  const $ = (sel) => document.querySelector(sel);
+  const home = $("#home");
+  const exam = $("#exam");
+  const stage = $("#stage");
+  const startBtn = $("#startBtn");
+  const quitBtn = $("#quitBtn");
+  const resetBtn = $("#resetBtn");
+  const lastScoreEl = $("#lastScore");
+  const levelTextEl = $("#levelText");
+
+  const stepTag = $("#stepTag");
+  const timeTag = $("#timeTag");
+  const examProg = $("#examProg");
+  const examTitle = $("#examTitle");
+  const assistText = $("#assistText");
+
+  const dlg = $("#resultDlg");
+  const closeDlgBtn = $("#closeDlgBtn");
+  const finalScoreEl = $("#finalScore");
+  const finalLevelEl = $("#finalLevel");
+  const resultMetaEl = $("#resultMeta");
+  const breakdownBars = $("#breakdownBars");
+  const adviceBox = $("#adviceBox");
+  const shapeCoverEl = $("#shapeCover");
+
+  $("#w1").style.width = "25%";
+  $("#w2").style.width = "35%";
+  $("#w3").style.width = "25%";
+  $("#w4").style.width = "15%";
+
+  // -----------------------------
+  // Persist last score
+  // -----------------------------
+  const LS_KEY = "cagfd_assess_last";
+  function loadLast(){
+    try{
+      const s = localStorage.getItem(LS_KEY);
+      if(!s) return null;
+      return JSON.parse(s);
+    }catch(e){ return null; }
+  }
+  function saveLast(obj){
+    localStorage.setItem(LS_KEY, JSON.stringify(obj));
+  }
+  function updateHome(){
+    const last = loadLast();
+    if(!last){
+      lastScoreEl.textContent = "—";
+      levelTextEl.textContent = "未测评";
+      return;
+    }
+    lastScoreEl.textContent = String(last.total);
+    levelTextEl.textContent = levelFromScore(last.total);
+  }
+
+  // -----------------------------
+  // Exam engine
+  // -----------------------------
+  let examStartTs = 0;
+  let timer = null;
+  let steps = [];
+  let stepIndex = 0;
+
+  // Accumulators
+  let scores = { note:0, shape:0, voicing:0, box:0 };
+  let coverShapes = new Set(); // detected shapes during voicing tasks
+
+  function showView(which){
+    home.classList.remove("active");
+    exam.classList.remove("active");
+    if(which === "home") home.classList.add("active");
+    if(which === "exam") exam.classList.add("active");
+  }
+
+  function startTimer(){
+    examStartTs = performance.now();
+    if(timer) clearInterval(timer);
+    timer = setInterval(() => {
+      const now = performance.now();
+      timeTag.textContent = msToMMSS(now - examStartTs);
+    }, 250);
+  }
+  function stopTimer(){
+    if(timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function setProgress(){
+    const total = steps.length;
+    const cur = stepIndex+1;
+    stepTag.textContent = `Step ${cur}/${total}`;
+    examProg.style.width = `${Math.round((cur-1)/total*100)}%`;
+  }
+
+  function nextStep(){
+    stepIndex++;
+    if(stepIndex >= steps.length){
+      finishExam();
+      return;
+    }
+    renderStep();
+  }
+
+  function renderStep(){
+    setProgress();
+    stage.innerHTML = "";
+    const step = steps[stepIndex];
+    examTitle.textContent = step.title;
+    assistText.textContent = step.assist || "";
+    step.render(stage, {
+      onDone: (scoreDelta, meta) => {
+        // meta can contain shape coverage etc
+        if(step.bucket) scores[step.bucket] += scoreDelta;
+        if(meta && meta.detectedShapes){
+          for(const k of meta.detectedShapes) coverShapes.add(k);
+        }
+        nextStep();
+      }
+    });
+  }
+
+  function finishExam(){
+    stopTimer();
+    examProg.style.width = "100%";
+
+    // Normalize per bucket
+    // We set maximum possible points per bucket based on step definitions below.
+    // Then convert to 0–100 per bucket, and weighted total.
+    const max = {
+      note: steps.filter(s=>s.bucket==="note").reduce((a,s)=>a+s.maxScore,0),
+      shape: steps.filter(s=>s.bucket==="shape").reduce((a,s)=>a+s.maxScore,0),
+      voicing: steps.filter(s=>s.bucket==="voicing").reduce((a,s)=>a+s.maxScore,0),
+      box: steps.filter(s=>s.bucket==="box").reduce((a,s)=>a+s.maxScore,0),
+    };
+    const bucketPct = {
+      note: Math.round(100 * (scores.note/(max.note||1))),
+      shape: Math.round(100 * (scores.shape/(max.shape||1))),
+      voicing: Math.round(100 * (scores.voicing/(max.voicing||1))),
+      box: Math.round(100 * (scores.box/(max.box||1))),
+    };
+
+    const total = Math.round(
+      0.25*bucketPct.note +
+      0.35*bucketPct.shape +
+      0.25*bucketPct.voicing +
+      0.15*bucketPct.box
+    );
+
+    const meta = {
+      at: new Date().toISOString(),
+      total,
+      bucketPct,
+      cover: [...coverShapes].sort().join("")
+    };
+    saveLast(meta);
+    updateHome();
+
+    // Render dialog
+    finalScoreEl.textContent = String(total);
+    finalLevelEl.textContent = levelFromScore(total);
+    resultMetaEl.textContent = `完成时间：${new Date().toLocaleString()} · 形状覆盖：${meta.cover||"—"}`;
+    shapeCoverEl.textContent = meta.cover ? `${meta.cover}（${meta.cover.length}/5）` : "—（0/5）";
+
+    breakdownBars.innerHTML = "";
+    const items = [
+      {k:"note", name:"指板找音", v:bucketPct.note, color:"linear-gradient(90deg, #7C5CFF, #2DD4BF)"},
+      {k:"shape", name:"指定形状构建", v:bucketPct.shape, color:"linear-gradient(90deg, #B9A6FF, #7C5CFF)"},
+      {k:"voicing", name:"同名和弦多位置", v:bucketPct.voicing, color:"linear-gradient(90deg, #2DD4BF, #34D399)"},
+      {k:"box", name:"把位盒子 I-IV-V", v:bucketPct.box, color:"linear-gradient(90deg, #FBBF24, #2DD4BF)"},
+    ];
+    for(const it of items){
+      const row = document.createElement("div");
+      row.className = "barRow";
+      row.innerHTML = `
+        <div class="lbl">${it.name}</div>
+        <div class="progress"><i style="width:${it.v}%; background:${it.color}"></i></div>
+        <div class="val mono">${it.v}</div>
+      `;
+      breakdownBars.appendChild(row);
+    }
+    adviceBox.textContent = adviceFrom(total, {note:bucketPct.note, shape:bucketPct.shape, voicing:bucketPct.voicing, box:bucketPct.box});
+
+    dlg.showModal();
+    showView("home");
+  }
+
+  // -----------------------------
+  // Step builders
+  // -----------------------------
+
+  function makeNoteFindStep(){
+    const root = pickRoot();
+    const targetPc = root.pc;
+    return {
+      title: "指板找音：点击所有目标音（0–12品）",
+      assist: "在下方指板表格中，点击所有等于目标音的格子，然后提交。目标是又快又准。",
+      bucket: "note",
+      maxScore: 100,
+      render: (container, ctx) => {
+        const startTs = performance.now();
+        const selected = new Set(); // key "s-f"
+        const correct = new Set();
+        for(let s=0;s<4;s++){
+          for(let f=0;f<=12;f++){
+            if(getPcAt(s,f) === targetPc) correct.add(`${s}-${f}`);
+          }
+        }
+
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <div class="note">目标音：<span style="font-size:22px">${root.name}</span></div>
+            <div class="tag">规则：选全且只选全（误选会扣分）</div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="board" id="board"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn primary" id="submit">提交并评分</button>
+            <span class="small muted">提示：表格左侧是弦，顶部是品位（0=空弦）。</span>
+          </div>
+          <div class="toast" id="fb"></div>
+        `;
+        container.appendChild(wrap);
+
+        // Build fretboard table
+        const board = wrap.querySelector("#board");
+        const tbl = document.createElement("table");
+        tbl.className = "fret";
+        const thead = document.createElement("thead");
+        const trh = document.createElement("tr");
+        trh.appendChild(document.createElement("th")).textContent = "弦\\品";
+        for(let f=0;f<=12;f++){
+          const th = document.createElement("th");
+          th.textContent = String(f);
+          trh.appendChild(th);
+        }
+        thead.appendChild(trh);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for(let s=0;s<4;s++){
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.textContent = stringNames[s];
+          tr.appendChild(th);
+          for(let f=0;f<=12;f++){
+            const td = document.createElement("td");
+            const div = document.createElement("div");
+            div.className = "cell";
+            div.textContent = "";
+            div.dataset.s = s;
+            div.dataset.f = f;
+            div.title = `${stringNames[s]} 第${f}品`;
+            div.addEventListener("click", () => {
+              const k = `${s}-${f}`;
+              if(selected.has(k)){
+                selected.delete(k);
+                div.classList.remove("sel");
+              }else{
+                selected.add(k);
+                div.classList.add("sel");
+              }
+            });
+            td.appendChild(div);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        tbl.appendChild(tbody);
+        board.appendChild(tbl);
+
+        const fb = wrap.querySelector("#fb");
+        fb.textContent = "点击后再提交。";
+
+        wrap.querySelector("#submit").addEventListener("click", () => {
+          const endTs = performance.now();
+          const ms = endTs - startTs;
+
+          let tp=0, fp=0, fn=0;
+          for(const k of selected){
+            if(correct.has(k)) tp++; else fp++;
+          }
+          for(const k of correct){
+            if(!selected.has(k)) fn++;
+          }
+
+          const f1 = scoreF1(tp,fp,fn);
+          const sp = speedFactor(ms, 45000); // 45s soft limit
+          const score = Math.round(100*(0.75*f1 + 0.25*sp));
+
+          // mark cells
+          const cells = wrap.querySelectorAll(".cell");
+          cells.forEach(c => {
+            const k = `${c.dataset.s}-${c.dataset.f}`;
+            c.classList.remove("ok","bad");
+            if(selected.has(k) && correct.has(k)) c.classList.add("ok");
+            if(selected.has(k) && !correct.has(k)) c.classList.add("bad");
+            if(!selected.has(k) && correct.has(k)) c.classList.add("ok"); // show missed correct as ok too
+          });
+
+          fb.innerHTML = `
+            <div>用时：<span class="mono">${msToMMSS(ms)}</span> · TP=${tp} FP=${fp} FN=${fn} · F1=${(f1*100).toFixed(0)} · 速度=${(sp*100).toFixed(0)}</div>
+            <div><span class="okText">本题得分：${score}</span>（绿色=正确目标音；粉色=误选）</div>
+          `;
+
+          wrap.querySelector("#submit").disabled = true;
+          setTimeout(() => ctx.onDone(score, {}), 900);
+        });
+      }
+    };
+  }
+
+  function makeShapeBuildStep(){
+    const root = pickRoot();
+    const shapeKey = pickShapeKey();
+    return {
+      title: "指定形状构建：给定和弦 + 形状，写出正确弦位",
+      assist: "输入弦位（4-3-2-1弦）：0–12 或 x。该模块要求：①必须是目标大三和弦三和弦音 1/3/5 ②必须匹配指定形状（C/A/G/F/D）。",
+      bucket: "shape",
+      maxScore: 100,
+      render: (container, ctx) => {
+        const startTs = performance.now();
+        let attempts = 0;
+
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <div class="note">目标和弦：<span style="font-size:22px">${root.name}</span>（大三和弦）</div>
+            <div class="tag">指定形状：${shapeKey} 形</div>
+          </div>
+
+          <div class="formRow">
+            <div class="muted">输入弦位（4-3-2-1）</div>
+            <div class="inputs">
+              <input class="inp" id="f4" placeholder="4弦" inputmode="numeric" />
+              <input class="inp" id="f3" placeholder="3弦" inputmode="numeric" />
+              <input class="inp" id="f2" placeholder="2弦" inputmode="numeric" />
+              <input class="inp" id="f1" placeholder="1弦" inputmode="numeric" />
+              <span class="small muted">例：C和弦 = 0 0 0 3</span>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn primary" id="check">检查并计分</button>
+            <button class="btn" id="hint">提示（扣分）</button>
+            <span class="small muted">要求四弦都发声（不允许 x），以便形状识别。</span>
+          </div>
+          <div class="toast" id="fb"></div>
+          <div class="hint" id="hintBox" style="display:none"></div>
+        `;
+        container.appendChild(wrap);
+
+        const fb = wrap.querySelector("#fb");
+        const hintBox = wrap.querySelector("#hintBox");
+
+        let hintUsed = false;
+        wrap.querySelector("#hint").addEventListener("click", () => {
+          hintUsed = true;
+          const s = SHAPES.find(x=>x.key===shapeKey);
+          hintBox.style.display = "block";
+          hintBox.textContent = `提示：${shapeKey}形的“归一化形状”是 [${s.pattern.join(", ")}]（按法整体上移/下移不变）。例如：C形=0003，上移2品=2225。`;
+        });
+
+        wrap.querySelector("#check").addEventListener("click", () => {
+          attempts++;
+          const f4 = parseFret(wrap.querySelector("#f4").value);
+          const f3 = parseFret(wrap.querySelector("#f3").value);
+          const f2 = parseFret(wrap.querySelector("#f2").value);
+          const f1 = parseFret(wrap.querySelector("#f1").value);
+          const frets = [f4,f3,f2,f1];
+
+          if(frets.some(v => v===null || v==="x")){
+            fb.innerHTML = `<span class="badText">输入无效：</span>本题要求四弦都发声，且每格是 0–12 的整数。`;
+            return;
+          }
+
+          const chordOk = validateMajorTriadVoicing(frets, root.pc);
+          if(!chordOk.ok){
+            fb.innerHTML = `<span class="badText">和弦不正确：</span>${chordOk.reason}`;
+            return;
+          }
+
+          const usedShape = detectShapeKey(frets);
+          if(usedShape !== shapeKey){
+            fb.innerHTML = `<span class="badText">形状不匹配：</span>检测到形状为 ${usedShape||"（无法识别）"}，要求 ${shapeKey}形。`;
+            return;
+          }
+
+          const endTs = performance.now();
+          const ms = endTs - startTs;
+
+          const sp = speedFactor(ms, 50000); // 50s soft limit
+          // base 100, penalize attempts and hints
+          let score = 100;
+          score *= (attempts===1? 1 : attempts===2? 0.86 : attempts===3? 0.72 : 0.60);
+          if(hintUsed) score *= 0.85;
+          score = Math.round(score * (0.70 + 0.30*sp));
+
+          fb.innerHTML = `<span class="okText">正确！</span> 用时 <span class="mono">${msToMMSS(ms)}</span>，尝试 ${attempts} 次${hintUsed?"（用了提示）":""}。本题得分：<span class="okText">${score}</span>`;
+          wrap.querySelector("#check").disabled = true;
+          wrap.querySelector("#hint").disabled = true;
+
+          setTimeout(() => ctx.onDone(score, {}), 900);
+        });
+      }
+    };
+  }
+
+  function makeMultiVoicingStep(){
+    const root = pickRoot();
+    return {
+      title: "同名和弦多位置：写出 4 个不同 voicing（尽量覆盖多形状）",
+      assist: "输入4组弦位（4-3-2-1）。要求：每组都是目标大三和弦的纯三和弦音(1/3/5)，并且尽量用到不同的 C/A/G/F/D 形状。",
+      bucket: "voicing",
+      maxScore: 100,
+      render: (container, ctx) => {
+        const startTs = performance.now();
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <div class="note">目标和弦：<span style="font-size:22px">${root.name}</span>（大三和弦）</div>
+            <div class="tag">目标：4 个不同位置</div>
+          </div>
+
+          <div class="small muted" style="margin-top:10px;">每一行：4-3-2-1弦（0–12，允许 x，但如果用了 x 可能无法计入形状覆盖）</div>
+
+          <div id="rows"></div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn primary" id="check">检查并计分</button>
+            <span class="small muted">建议：尽量别只写同一把位的重复按法。</span>
+          </div>
+          <div class="toast" id="fb"></div>
+        `;
+        container.appendChild(wrap);
+
+        const rows = wrap.querySelector("#rows");
+        const makeRow = (i) => {
+          const div = document.createElement("div");
+          div.className = "formRow";
+          div.innerHTML = `
+            <div class="muted">Voicing ${i+1}</div>
+            <div class="inputs">
+              <input class="inp" data-k="f4" placeholder="4弦" />
+              <input class="inp" data-k="f3" placeholder="3弦" />
+              <input class="inp" data-k="f2" placeholder="2弦" />
+              <input class="inp" data-k="f1" placeholder="1弦" />
+              <span class="small muted mono" data-k="info">—</span>
+            </div>
+          `;
+          return div;
+        };
+        const rowEls = [];
+        for(let i=0;i<4;i++){
+          const r = makeRow(i);
+          rowEls.push(r);
+          rows.appendChild(r);
+        }
+
+        const fb = wrap.querySelector("#fb");
+        wrap.querySelector("#check").addEventListener("click", () => {
+          const voicings = [];
+          const detected = [];
+          const uniqKey = new Set();
+
+          for(const r of rowEls){
+            const ins = r.querySelectorAll("input.inp");
+            const frets = [
+              parseFret(ins[0].value),
+              parseFret(ins[1].value),
+              parseFret(ins[2].value),
+              parseFret(ins[3].value),
+            ];
+            if(frets.some(v => v===null)){
+              fb.innerHTML = `<span class="badText">输入无效：</span>请确保每格是 0–12 或 x。`;
+              return;
+            }
+
+            const ok = validateMajorTriadVoicing(frets, root.pc);
+            if(!ok.ok){
+              r.querySelector('[data-k="info"]').innerHTML = `<span class="badText">✗ ${ok.reason}</span>`;
+              continue;
+            }
+
+            const key = frets.join(",");
+            uniqKey.add(key);
+            const shape = detectShapeKey(frets); // requires 4 strings sounded
+            if(shape) detected.push(shape);
+            r.querySelector('[data-k="info"]').innerHTML =
+              `<span class="okText">✓</span> 形状=${shape||"未知/含x"} · ${key}`;
+
+            voicings.push({frets, shape});
+          }
+
+          // Scoring:
+          // - correctness: how many of 4 are correct triads
+          // - uniqueness: how many unique fingerings
+          // - shape coverage: number of distinct detected shapes among correct voicings
+          const correctCount = voicings.length;
+          const uniqCount = uniqKey.size;
+          const distinctShapes = new Set(detected);
+
+          const endTs = performance.now();
+          const ms = endTs - startTs;
+          const sp = speedFactor(ms, 120000); // 2 min soft limit
+
+          const correctness = clamp(correctCount/4, 0, 1);
+          const uniqueness = clamp(uniqCount/4, 0, 1);
+          const cover = clamp(distinctShapes.size/3, 0, 1); // reward up to 3 distinct shapes
+
+          let score = 100 * (0.55*correctness + 0.20*uniqueness + 0.20*cover + 0.05*sp);
+          score = Math.round(score);
+
+          fb.innerHTML = `
+            <div>正确 voicing：<span class="mono">${correctCount}/4</span> · 唯一按法：<span class="mono">${uniqCount}/4</span> · 形状覆盖：<span class="mono">${[...distinctShapes].sort().join("") || "—"}</span> · 用时 <span class="mono">${msToMMSS(ms)}</span></div>
+            <div><span class="okText">本题得分：${score}</span></div>
+          `;
+
+          wrap.querySelector("#check").disabled = true;
+          setTimeout(() => ctx.onDone(score, {detectedShapes:[...distinctShapes]}), 900);
+        });
+      }
+    };
+  }
+
+  function makeBoxIIVVStep(){
+    // We do I-IV-V in a fixed box for a random key, and a random 4-fret window.
+    // To avoid impossibility, we choose a window among common: [0-3], [2-5], [4-7], [5-8], [7-10]
+    const windows = [
+      {a:0,b:3},
+      {a:2,b:5},
+      {a:4,b:7},
+      {a:5,b:8},
+      {a:7,b:10},
+    ];
+    const win = windows[randInt(windows.length)];
+    const key = pickRoot(); // treat as major key
+    // scale degrees: I, IV, V roots: key, key+5, key+7
+    const I = key;
+    const IV = {name: pcToName((key.pc+5)%12, true), pc: (key.pc+5)%12};
+    const V  = {name: pcToName((key.pc+7)%12, true), pc: (key.pc+7)%12};
+
+    return {
+      title: "把位盒子：限定品位范围内完成 I–IV–V（三和弦）",
+      assist: `要求所有用到的品位必须落在 ${win.a}–${win.b} 品内（允许 0 只在盒子包含 0 时）。每个和弦用 4-3-2-1 四弦位（允许 x，但必须包含 1/3/5）。`,
+      bucket: "box",
+      maxScore: 100,
+      render: (container, ctx) => {
+        const startTs = performance.now();
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <div class="note">调性：<span style="font-size:22px">${key.name}</span> 大调</div>
+            <div class="tag">盒子：${win.a}–${win.b}品</div>
+          </div>
+          <div class="small muted" style="margin-top:10px;">
+            目标和弦：I=${I.name}，IV=${IV.name}，V=${V.name}（均为大三和弦三和弦）
+          </div>
+
+          <div id="rows"></div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn primary" id="check">检查并计分</button>
+            <span class="small muted">提示：这题检验你是否真能“在盒子里导航”。</span>
+          </div>
+          <div class="toast" id="fb"></div>
+        `;
+        container.appendChild(wrap);
+
+        const rows = wrap.querySelector("#rows");
+        const chordList = [
+          {deg:"I",  root:I},
+          {deg:"IV", root:IV},
+          {deg:"V",  root:V},
+        ];
+
+        const rowEls = [];
+        for(const ch of chordList){
+          const div = document.createElement("div");
+          div.className = "formRow";
+          div.innerHTML = `
+            <div class="muted">${ch.deg}：${ch.root.name}</div>
+            <div class="inputs">
+              <input class="inp" placeholder="4弦" />
+              <input class="inp" placeholder="3弦" />
+              <input class="inp" placeholder="2弦" />
+              <input class="inp" placeholder="1弦" />
+              <span class="small muted mono" data-k="info">—</span>
+            </div>
+          `;
+          rows.appendChild(div);
+          rowEls.push({el:div, chord:ch});
+        }
+
+        function inWindow(fret){
+          if(fret === "x") return true;
+          return fret >= win.a && fret <= win.b;
+        }
+
+        const fb = wrap.querySelector("#fb");
+        wrap.querySelector("#check").addEventListener("click", () => {
+          let okCount = 0;
+          const detected = [];
+
+          for(const row of rowEls){
+            const ins = row.el.querySelectorAll("input.inp");
+            const frets = [
+              parseFret(ins[0].value),
+              parseFret(ins[1].value),
+              parseFret(ins[2].value),
+              parseFret(ins[3].value),
+            ];
+            if(frets.some(v => v===null)){
+              fb.innerHTML = `<span class="badText">输入无效：</span>请确保每格是 0–12 或 x。`;
+              return;
+            }
+
+            // window check
+            if(frets.some(f => !inWindow(f))){
+              row.el.querySelector('[data-k="info"]').innerHTML =
+                `<span class="badText">✗ 超出盒子</span>（必须在 ${win.a}–${win.b}品）`;
+              continue;
+            }
+
+            const ok = validateMajorTriadVoicing(frets, row.chord.root.pc);
+            if(!ok.ok){
+              row.el.querySelector('[data-k="info"]').innerHTML = `<span class="badText">✗ ${ok.reason}</span>`;
+              continue;
+            }
+
+            const shape = detectShapeKey(frets);
+            if(shape) detected.push(shape);
+
+            okCount++;
+            row.el.querySelector('[data-k="info"]').innerHTML =
+              `<span class="okText">✓</span> 形状=${shape||"未知/含x"} · ${frets.join(",")}`;
+          }
+
+          const endTs = performance.now();
+          const ms = endTs - startTs;
+          const sp = speedFactor(ms, 120000);
+
+          const correctness = okCount/3;
+          const distinctShapes = new Set(detected);
+          const cover = clamp(distinctShapes.size/2, 0, 1); // reward up to 2 shapes
+
+          let score = 100 * (0.70*correctness + 0.20*cover + 0.10*sp);
+          score = Math.round(score);
+
+          fb.innerHTML = `
+            <div>正确和弦：<span class="mono">${okCount}/3</span> · 形状覆盖：<span class="mono">${[...distinctShapes].sort().join("") || "—"}</span> · 用时 <span class="mono">${msToMMSS(ms)}</span></div>
+            <div><span class="okText">本题得分：${score}</span></div>
+          `;
+
+          wrap.querySelector("#check").disabled = true;
+          setTimeout(() => ctx.onDone(score, {detectedShapes:[...distinctShapes]}), 900);
+        });
+      }
+    };
+  }
+
+  function buildExam(){
+    // Build a compact exam: 2 note-finds, 4 shape-builds, 1 multi-voicing, 1 box step.
+    steps = [
+      makeNoteFindStep(),
+      makeNoteFindStep(),
+
+      makeShapeBuildStep(),
+      makeShapeBuildStep(),
+      makeShapeBuildStep(),
+      makeShapeBuildStep(),
+
+      makeMultiVoicingStep(),
+
+      makeBoxIIVVStep(),
+    ];
+    stepIndex = 0;
+    scores = {note:0, shape:0, voicing:0, box:0};
+    coverShapes = new Set();
+  }
+
+  // -----------------------------
+  // Wire events
+  // -----------------------------
+  startBtn.addEventListener("click", () => {
+    buildExam();
+    showView("exam");
+    startTimer();
+    renderStep();
+  });
+
+  quitBtn.addEventListener("click", () => {
+    stopTimer();
+    showView("home");
+  });
+
+  closeDlgBtn.addEventListener("click", () => dlg.close());
+
+  resetBtn.addEventListener("click", () => {
+    localStorage.removeItem(LS_KEY);
+    updateHome();
+  });
+
+  // Init
+  updateHome();
+})();
+</script>
+</body>
+</html>
